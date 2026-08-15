@@ -62,7 +62,7 @@ void transport_init() {
     time_init();
 }
 
-bool uf2_exists() {
+bool sd_mount() {
     sd_card_t* pSd = sd_get_by_num(0);
 
     if (pSd->mounted && !pSd->sd_test_com(pSd)) {
@@ -70,22 +70,28 @@ bool uf2_exists() {
         pSd->mounted = false;
     }
 
-    FRESULT fr = FR_OK;
-
     if (!pSd->mounted) {
-        fr = f_mount(&pSd->fatfs, pSd->pcName, 1);
-        
+        FRESULT fr = f_mount(&pSd->fatfs, pSd->pcName, 1);
+
         if (fr != FR_OK) {
             pSd->m_Status |= STA_NOINIT;
             pSd->mounted = false;
             return false;
         }
-        
+
         pSd->mounted = true;
     }
 
+    return true;
+}
+
+bool uf2_exists() {
+    if (!sd_mount()) {
+        return false;
+    }
+
     FILINFO fileInfo;
-    fr = f_stat(FIRMWARE_FILENAME, &fileInfo);
+    FRESULT fr = f_stat(FIRMWARE_FILENAME, &fileInfo);
     return (FR_OK == fr && fileInfo.fsize > 0);
 }
 

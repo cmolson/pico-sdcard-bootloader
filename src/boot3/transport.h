@@ -16,7 +16,10 @@
 // Project
 #include "prog.h"
 
-void transport_init();  // Initializes the transport layer.
+void transport_init();
+
+// Mounts the SD card if it is not already mounted. Idempotent.
+bool sd_mount();  // Initializes the transport layer.
 bool uf2_exists();      // Returns true if new firmware is available.
 
 // Reads the firmware file and invokes the callback for each UF2 block.

@@ -6,6 +6,7 @@ add_executable(${PROJECT_NAME}
     interval_set.c
     main.c
     prog.c
+    fpga_preload.c
     vector_into_flash.S
     transport.c
     vector_table.c
@@ -33,6 +34,24 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND arm-none-eabi-size $<TARGET_FILE:${PROJECT_NAME}>
     COMMENT "Printing binary size..."
 )
+
+if (BOOTLOADER_FPGA_PRELOAD)
+    target_link_libraries(${PROJECT_NAME} hardware_pwm hardware_spi hardware_clocks hardware_vreg)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC
+        BOOTLOADER_FPGA_PRELOAD=1
+        BOOTLOADER_FPGA_BITSTREAM_FILENAME="${BOOTLOADER_FPGA_BITSTREAM_FILENAME}"
+        BOOTLOADER_FPGA_SPI_INSTANCE=${BOOTLOADER_FPGA_SPI_INSTANCE}
+        BOOTLOADER_FPGA_SPI_MHZ=${BOOTLOADER_FPGA_SPI_MHZ}
+        BOOTLOADER_FPGA_SPI_CSN_GP=${BOOTLOADER_FPGA_SPI_CSN_GP}
+        BOOTLOADER_FPGA_SPI_SCK_GP=${BOOTLOADER_FPGA_SPI_SCK_GP}
+        BOOTLOADER_FPGA_SPI_SDO_GP=${BOOTLOADER_FPGA_SPI_SDO_GP}
+        BOOTLOADER_FPGA_SPI_SDI_GP=${BOOTLOADER_FPGA_SPI_SDI_GP}
+        BOOTLOADER_FPGA_CRESET_GP=${BOOTLOADER_FPGA_CRESET_GP}
+        BOOTLOADER_FPGA_CLK_GP=${BOOTLOADER_FPGA_CLK_GP}
+        BOOTLOADER_FPGA_CLK_DIV=${BOOTLOADER_FPGA_CLK_DIV}
+        BOOTLOADER_FPGA_SYS_KHZ=${BOOTLOADER_FPGA_SYS_KHZ}
+    )
+endif()
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC
     PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64  # Increase XOSC startup delay

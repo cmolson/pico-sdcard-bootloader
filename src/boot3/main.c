@@ -21,6 +21,7 @@
 #include "flash.h"
 #include "prog.h"
 #include "transport.h"
+#include "fpga_preload.h"
 #include "vector_table.h"
 
 // During pass 1 (validation), this callback is invoked for each block in the UF2
@@ -189,6 +190,12 @@ int main() {
 
     diag_init();
     transport_init();
+
+    // Configure the FPGA (when enabled) before the slow update pass so a display it
+    // drives stays alive. The bitstream comes from the card, so we mount it first.
+    if (sd_mount()) {
+        fpga_preload();
+    }
 
     // Poll for either a new firmware file or a valid vector table.
     while (true) {
