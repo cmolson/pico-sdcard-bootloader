@@ -22,6 +22,7 @@
 #include "prog.h"
 #include "transport.h"
 #include "fpga_preload.h"
+#include "self_update.h"
 #include "vector_table.h"
 
 // During pass 1 (validation), this callback is invoked for each block in the UF2
@@ -202,6 +203,10 @@ int main() {
         if (uf2_exists()) {
             update_firmware();
         }
+
+        // Sync the installed bootloader with the card's copy (when enabled), after
+        // the firmware update so its reprogram can ride the enter-firmware reset.
+        self_update(check_vector_table(vector_table));
 
         if (check_vector_table(vector_table)) {
             run_firmware();

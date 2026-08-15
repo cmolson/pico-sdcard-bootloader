@@ -123,3 +123,13 @@ endif()
 if (NOT DEFINED BOOTLOADER_FPGA_SYS_KHZ)
     set(BOOTLOADER_FPGA_SYS_KHZ 270000)
 endif()
+
+# Keep the installed stage-3 bootloader in sync with the card's bootloader.uf2
+# (see src/boot3/self_update.c). The card becomes authoritative, downgrades
+# included.
+if (NOT DEFINED BOOTLOADER_SELF_UPDATE)
+    set(BOOTLOADER_SELF_UPDATE false)
+endif()
+if (NOT DEFINED BOOTLOADER_SELF_FILENAME)
+    set(BOOTLOADER_SELF_FILENAME "bootloader.uf2")
+endif()

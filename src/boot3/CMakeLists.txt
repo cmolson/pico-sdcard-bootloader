@@ -7,6 +7,7 @@ add_executable(${PROJECT_NAME}
     main.c
     prog.c
     fpga_preload.c
+    self_update.c
     vector_into_flash.S
     transport.c
     vector_table.c
@@ -50,6 +51,13 @@ if (BOOTLOADER_FPGA_PRELOAD)
         BOOTLOADER_FPGA_CLK_GP=${BOOTLOADER_FPGA_CLK_GP}
         BOOTLOADER_FPGA_CLK_DIV=${BOOTLOADER_FPGA_CLK_DIV}
         BOOTLOADER_FPGA_SYS_KHZ=${BOOTLOADER_FPGA_SYS_KHZ}
+    )
+endif()
+
+if (BOOTLOADER_SELF_UPDATE)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC
+        BOOTLOADER_SELF_UPDATE=1
+        BOOTLOADER_SELF_FILENAME="${BOOTLOADER_SELF_FILENAME}"
     )
 endif()
 
